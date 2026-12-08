@@ -21,6 +21,8 @@ class IntentionPolicy:
 class MessagePolicy:
     types: tuple[str, ...]
     intentions: tuple[IntentionPolicy, ...]
+    initial_type: str
+    initial_intention: Gitmoji
 
     def for_type(self, name: str) -> tuple[IntentionPolicy, ...]:
         return tuple(item for item in self.intentions if name in item.types)
@@ -33,6 +35,7 @@ class MessagePolicy:
 def load_policy() -> MessagePolicy:
     payload = tomllib.loads(files("zendev.message").joinpath("data/conventions.toml").read_text(encoding="utf-8"))
     types = payload["types"]
+    initial = payload["initial"]
     intentions = payload["intentions"]
     breaking = payload["constraints"]["breaking"]
     catalog = load_gitmojis()
@@ -41,6 +44,8 @@ def load_policy() -> MessagePolicy:
         not isinstance(types, list)
         or not all(isinstance(name, str) for name in types)
         or len(set(types)) != len(types)
+        or initial["type"] in types
+        or initial["intention"] not in names
         or set(intentions) != names
         or not set(breaking) <= names
     ):
@@ -56,4 +61,6 @@ def load_policy() -> MessagePolicy:
     return MessagePolicy(
         tuple(types),
         tuple(IntentionPolicy(item, tuple(intentions[item.name]), item.name in breaking) for item in catalog),
+        initial["type"],
+        next(item for item in catalog if item.name == initial["intention"]),
     )
