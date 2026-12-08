@@ -108,6 +108,18 @@
       "created": "2026-10-25",
       "supersedes": [],
       "superseded_by": []
+    },
+    {
+      "zfp": 11,
+      "path": "zfps/ZFP-0011-initial-commit.md",
+      "title": "首提交必须使用 init 类型",
+      "type": "Feature",
+      "authors": [
+        "zrr1999"
+      ],
+      "created": "2026-12-08",
+      "supersedes": [],
+      "superseded_by": []
     }
   ]
 }
