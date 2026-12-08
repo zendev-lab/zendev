@@ -13,6 +13,7 @@ from zendev.core.diagnostics import ToolError
 from zendev.message.commit import MessageDraft, MessageProfile, render_message
 from zendev.message.config import load_message_config
 from zendev.message.conventional import ConventionalFooter
+from zendev.message.git import is_initial_commit
 from zendev.message.gitmoji import load_gitmojis
 from zendev.message.policy import load_policy
 
@@ -25,14 +26,18 @@ def _answer(value: str | bool | None):
     return value
 
 
-def ask(profile: MessageProfile) -> MessageDraft:
+def ask(profile: MessageProfile, *, initial: bool = False) -> MessageDraft:
     name = ""
     intention = None
-    if profile is MessageProfile.ZENDEV:
+    if initial and profile is MessageProfile.ZENDEV:
+        policy = load_policy()
+        name = policy.initial_type
+        intention = policy.initial_intention.name
+    elif profile is MessageProfile.ZENDEV:
         name = str(_answer(questionary.select("Change type", choices=list(load_policy().types)).ask()))
     elif profile is MessageProfile.CONVENTIONAL:
         name = str(_answer(questionary.text("Change type").ask()))
-    if profile is not MessageProfile.CONVENTIONAL:
+    if profile is not MessageProfile.CONVENTIONAL and intention is None:
         choices = (
             [item.gitmoji for item in load_policy().for_type(name)]
             if profile is MessageProfile.ZENDEV
@@ -70,7 +75,8 @@ def create_commit(
     """Compose a message interactively and run git commit."""
     try:
         settings = load_message_config(config, profile=profile)
-        text = render_message(ask(settings.profile), profile=settings.profile)
+        initial = settings.profile is MessageProfile.ZENDEV and is_initial_commit()
+        text = render_message(ask(settings.profile, initial=initial), profile=settings.profile, initial=initial)
     except KeyboardInterrupt:
         typer.echo("Aborted.", err=True)
         raise typer.Exit(1) from None
