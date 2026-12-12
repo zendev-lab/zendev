@@ -19,6 +19,23 @@ The equivalent `[tool.zendev]` configuration in `pyproject.toml` uses `version =
 
 When `--profile` is omitted, the repository setting applies, falling back to `zendev` when no setting exists.
 
+## Initial commits
+
+When a branch has no commit yet, the `zendev` profile requires `🎉 init: begin a project` or
+another description with the same intention and type. The shortcode `:tada:` also works.
+This applies to a new repository and to an orphan branch. A branch created from an existing
+commit continues that history and uses the ordinary types below.
+
+`zendev commit` selects the initial type and intention automatically. The
+[commit-msg hooks](../reference/hooks.md) enforce the same rule, including for messages
+with Git-generated prefixes. The fix hook can turn `init: begin a project` into
+`🎉 init: begin a project`. It leaves a different type unchanged and rejects the commit.
+Update bootstrap scripts that use `🎉 chore:` for the first commit before upgrading the hook.
+
+After the first commit, `init` is unavailable. This includes `git commit --amend` on the
+root commit. Git supplies the same message path and current tip as it does when appending
+a second commit, so the hook applies the ordinary rules to both operations.
+
 ## Type and intention
 
 Types classify changes: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `deps`, and `revert`. The emoji states a more specific intention. The pairing policy restricts which types each intention can accompany; an error lists that intention's allowed types.
@@ -39,7 +56,7 @@ Types classify changes: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `tes
 
 ## Create and check
 
-Stage files, then run `zendev commit`. The prompts select a type and an allowed intention before collecting scope, summary, body, breaking status and footers. The assembled message is validated before invoking Git.
+Stage files, then run `zendev commit`. For subsequent commits, select a type and an allowed intention before entering the scope, summary, body, breaking status and footers. The assembled message is validated before invoking Git.
 
 ```shell
 zendev message check --title --text "✨ feat: add export"

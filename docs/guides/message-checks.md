@@ -17,6 +17,12 @@ zendev message check --body --text "$PR_BODY" \
 
 `--title` requires one line. `--body`, `--title`, and `--commit` are mutually exclusive, and `--profile` does not apply to body checks.
 
+Only explicit `--commit` with the current worktree's Git message file detects
+[initial commits](commits.md#initial-commits). Other files, `--text`, and PR titles use
+the ordinary type rules even in a new repository. Python callers that know they are
+creating a root commit can pass `initial=True` to `check_message`, `check_git_message`,
+`normalize_message`, and `render_message`. These functions never inspect the repository.
+
 ## Normalize an unambiguous message
 
 A failed check suggests a valid replacement when the intention can be determined. The check remains read-only unless you add `--fix`:

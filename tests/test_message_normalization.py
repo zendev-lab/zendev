@@ -241,8 +241,23 @@ def test_write_error_is_an_environment_failure(tmp_path: Path, monkeypatch: pyte
     assert message.read_text(encoding="utf-8") == "feat: add export\n"
 
 
-@pytest.mark.parametrize("fix", [False, True])
-def test_real_git_commit_observes_the_hook_result(tmp_path: Path, fix: bool) -> None:
+@pytest.mark.parametrize("profile", ["conventional", "gitmoji"])
+def test_initial_context_does_not_enable_git_exemptions_for_other_profiles(profile: str) -> None:
+    assert not normalize_message("fixup! original", profile=profile, initial=True).ok
+    assert normalize_message("fixup! original", profile=profile, initial=True, commit=True).ok
+
+
+def test_initial_repair_preserves_body_and_rejects_other_intentions() -> None:
+    text = "# template\r\ninit: first  \r\n\r\nDetails\r\n"
+    result = normalize_message(text, initial=True)
+    assert result.ok and result.text == text.replace("init:", "🎉 init:")
+    assert not normalize_message(result.text, initial=True).changed
+    for invalid in ("feat: first", "✨ init: first", "Merge branch 'main'"):
+        result = normalize_message(invalid, initial=True)
+        assert not result.ok and not result.changed and result.text == invalid
+
+
+def _install_commit_hook(tmp_path: Path, *, fix: bool) -> None:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     hooks = tmp_path / ".git/hooks"
     hook = hooks / "commit-msg"
@@ -255,12 +270,14 @@ def test_real_git_commit_observes_the_hook_result(tmp_path: Path, fix: bool) -> 
         encoding="utf-8",
     )
     hook.chmod(0o755)
-    text = "feat(api)!: add export\n\nKeep the explanation.\n\nBREAKING CHANGE: migrate to v2"
-    process = subprocess.run(
+
+
+def _commit(tmp_path: Path, text: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
         [
             "git",
             "-c",
-            f"core.hooksPath={hooks}",
+            f"core.hooksPath={tmp_path / '.git/hooks'}",
             "-c",
             "user.name=Hook Test",
             "-c",
@@ -278,6 +295,22 @@ def test_real_git_commit_observes_the_hook_result(tmp_path: Path, fix: bool) -> 
         check=False,
     )
 
+
+@pytest.mark.parametrize("fix", [False, True])
+def test_real_git_commit_observes_the_hook_result(tmp_path: Path, fix: bool) -> None:
+    _install_commit_hook(tmp_path, fix=fix)
+    invalid = _commit(tmp_path, "🎉 chore: begin a project")
+    assert invalid.returncode == 1 and "init" in invalid.stderr
+    assert (tmp_path / ".git/COMMIT_EDITMSG").read_text(encoding="utf-8").strip() == "🎉 chore: begin a project"
+
+    initial = _commit(tmp_path, "init: begin a project" if fix else "🎉 init: begin a project")
+    assert initial.returncode == 0, initial.stderr
+    assert subprocess.check_output(["git", "log", "-1", "--format=%s"], cwd=tmp_path, text=True).strip() == (
+        "🎉 init: begin a project"
+    )
+    assert _commit(tmp_path, "🎉 init: start again").returncode == 1
+    text = "feat(api)!: add export\n\nKeep the explanation.\n\nBREAKING CHANGE: migrate to v2"
+    process = _commit(tmp_path, text)
     assert process.returncode == (0 if fix else 1), process.stderr
     if fix:
         committed = subprocess.check_output(["git", "log", "-1", "--format=%B"], cwd=tmp_path, text=True)
@@ -285,3 +318,24 @@ def test_real_git_commit_observes_the_hook_result(tmp_path: Path, fix: bool) -> 
     else:
         assert "Suggested message: ✨ feat(api)!: add export" in process.stderr
         assert (tmp_path / ".git/COMMIT_EDITMSG").read_text(encoding="utf-8").rstrip("\n") == text
+
+
+def test_orphan_branch_starts_a_new_history(tmp_path: Path) -> None:
+    _install_commit_hook(tmp_path, fix=False)
+    assert _commit(tmp_path, "🎉 init: first").returncode == 0
+    subprocess.run(["git", "switch", "-c", "topic\u00a0"], cwd=tmp_path, check=True)
+    assert _commit(tmp_path, "✨ feat: export").returncode == 0
+    subprocess.run(["git", "switch", "--orphan", "independent"], cwd=tmp_path, check=True)
+    assert _commit(tmp_path, "✨ feat: export").returncode == 1
+    assert _commit(tmp_path, ":tada: init: independent").returncode == 0
+    assert subprocess.check_output(["git", "log", "-1", "--format=%P"], cwd=tmp_path, text=True).strip() == ""
+
+
+def test_unborn_branch_does_not_change_standalone_checks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    monkeypatch.chdir(tmp_path)
+    message = tmp_path / "COMMIT_EDITMSG"
+    message.write_text("✨ feat: export", encoding="utf-8")
+    assert runner.invoke(app, ["check", "--commit", str(message)]).exit_code == 0
+    assert runner.invoke(app, ["check", "--commit", "--text", "✨ feat: export"]).exit_code == 0
+    assert runner.invoke(app, ["check", "--title", "--text", "🎉 init: begin"]).exit_code == 1

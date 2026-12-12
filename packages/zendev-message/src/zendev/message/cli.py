@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import subprocess
 from dataclasses import replace
 from enum import StrEnum
 from pathlib import Path
@@ -15,6 +14,8 @@ from zendev.core.markdown import markdown_session
 from zendev.message.body import check_body
 from zendev.message.commit import MessageProfile, check_git_message, check_message, normalize_git_message
 from zendev.message.config import load_message_config
+from zendev.message.git import comment_char as git_comment_char
+from zendev.message.git import is_initial_commit
 from zendev.message.normalization import normalize_message
 
 app = typer.Typer(
@@ -52,14 +53,6 @@ def resolve_message_scope(scope: MessageScope, text: str) -> MessageScope:
         if scope is MessageScope.AUTO
         else scope
     )
-
-
-def _comment_char() -> str:
-    process = subprocess.run(
-        ["git", "config", "--get", "core.commentChar"], capture_output=True, text=True, check=False
-    )
-    value = process.stdout.strip()
-    return value if len(value) == 1 else "#"
 
 
 @app.command("check")
@@ -127,7 +120,13 @@ def check_command(
             else MessageScope.AUTO
         )
         scope = resolve_message_scope(scope, payload)
-        comment_char = _comment_char() if scope is MessageScope.COMMIT and source_file is not None else "#"
+        comment_char = git_comment_char() if scope is MessageScope.COMMIT and source_file is not None else "#"
+        initial = (
+            commit
+            and source_file is not None
+            and settings.profile is MessageProfile.ZENDEV
+            and is_initial_commit(source_file)
+        )
         with markdown_session():
             if scope is MessageScope.BODY:
                 template_path = template if template is not None else settings.template
@@ -154,6 +153,7 @@ def check_command(
                     payload,
                     profile=settings.profile,
                     commit=scope is MessageScope.COMMIT,
+                    initial=initial,
                     comment_char=comment_char,
                     replacements=settings.replacements,
                 )
@@ -179,7 +179,7 @@ def check_command(
                     summary = {"changed": normalized.changed, "text": normalized.text}
                 elif normalized.changed:
                     checked = (
-                        check_git_message(payload, profile=settings.profile, comment_char=comment_char)
+                        check_git_message(payload, profile=settings.profile, comment_char=comment_char, initial=initial)
                         if scope is MessageScope.COMMIT
                         else check_message(payload, profile=settings.profile)
                     )
