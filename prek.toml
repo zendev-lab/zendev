@@ -110,7 +110,6 @@ hooks = [
 repo = "local"
 hooks = [
   { id = "zendev-message", name = "zendev commit message", entry = "uv run zendev message check --commit --fix", language = "system", stages = ["commit-msg"] },
-  { id = "zendev-proposal", name = "zendev proposal repository", entry = "uv run zendev proposal check", language = "system", pass_filenames = false, always_run = true },
   { id = "deptry", name = "Distribution dependencies", entry = "uv run --frozen python scripts/check_dependencies.py", language = "system", pass_filenames = false, files = "(^|/)(pyproject\\.toml|.*\\.py)$" },
   { id = "ast-grep", name = "Domain structure", entry = "ast-grep scan", language = "python", additional_dependencies = ["ast-grep-cli==0.51.0"], pass_filenames = false, files = "(\\.py$|^quality/ast-grep/|^sgconfig\\.yml$)" },
   { id = "ast-grep-tests", name = "Structure rule examples", entry = "ast-grep test --skip-snapshot-tests", language = "python", additional_dependencies = ["ast-grep-cli==0.51.0"], pass_filenames = false, files = "^quality/ast-grep/" },
@@ -147,7 +146,7 @@ hooks = [
 repo = "https://github.com/vale-cli/vale"
 rev = "v3.25.1"
 hooks = [
-  { id = "vale", name = "Documentation terminology", require_serial = true, files = "^(README\\.md|CONTRIBUTING\\.md|docs/.*\\.md|zfps/.*\\.md)$", args = [] },
+  { id = "vale", name = "Documentation terminology", require_serial = true, files = "^(README\\.md|CONTRIBUTING\\.md|docs/.*\\.md)$", args = [] },
 ]
 
 [[repos]]

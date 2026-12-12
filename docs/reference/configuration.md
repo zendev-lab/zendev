@@ -34,7 +34,7 @@ Default normalization converts Conventional messages only. To assign meaning to 
 
 In `pyproject.toml`, the table is `[tool.zendev.message.normalization.replacements]`. The table defaults to empty; Zendev has no built-in bot-title rules. Keys match the entire effective subject with exact case and whitespace, without regex, glob, variables, or recursive substitution. Values must be complete, single-line, valid zendev titles with an explicit emoji and type. Empty keys, multiline strings, invalid targets, unknown normalization keys, and incorrect value types are configuration errors even when a rule does not match.
 
-For invalid zendev messages, an exact exception takes precedence over default Conventional conversion. Already-valid messages retain the author's choice. Other profiles do not apply replacements. Only the subject changes; the original commit body, footers, comments and line endings remain. An invalid complete candidate is not written. The [normalization guide](../guides/message-checks.md#normalize-an-unambiguous-message) explains CLI behavior; the full conversion order and dependency-word rules are specified in [ZFP-0009](https://github.com/zendev-lab/zendev/blob/main/zfps/ZFP-0009-message-normalization.md).
+For invalid zendev messages, an exact exception takes precedence over default Conventional conversion. Already-valid messages retain the author's choice. Other profiles do not apply replacements. Only the subject changes; the original commit body, footers, comments and line endings remain. An invalid complete candidate is not written. The [normalization guide](../guides/message-checks.md#normalize-an-unambiguous-message) explains conversion order and how dependency operations are recognized.
 
 ## Proposal policy
 
@@ -46,20 +46,20 @@ A minimal stateless policy looks like:
 version = 1
 
 [proposal]
-prefix = "ZFP"
-number_field = "zfp"
-documents_dir = "zfps"
-schema = "schemas/zfp.schema.json"
+prefix = "RFC"
+number_field = "rfc"
+documents_dir = "rfcs"
+schema = "schemas/rfc.schema.json"
 
 [proposal.templates]
-Feature = "templates/zfp.md"
-Governance = "templates/zfp.md"
+Feature = "templates/rfc.md"
+Governance = "templates/rfc.md"
 
 [proposal.index]
-path = "zfps-index.json"
+path = "rfcs-index.json"
 version = 2
-entries_key = "zfps"
-fields = ["zfp", { name = "path", source = "path" }, "title"]
+entries_key = "rfcs"
+fields = ["rfc", { name = "path", source = "path" }, "title"]
 ```
 
 ### Dedicated proposal configuration
@@ -70,20 +70,20 @@ Existing repositories can keep `proposal.toml` without renaming the file or movi
 version = 1
 
 [proposal]
-prefix = "ZFP"
-number_field = "zfp"
-documents_dir = "zfps"
-schema = "schemas/zfp.schema.json"
-index = "zfps-index.json"
+prefix = "RFC"
+number_field = "rfc"
+documents_dir = "rfcs"
+schema = "schemas/rfc.schema.json"
+index = "rfcs-index.json"
 
 [templates]
-Feature = "templates/zfp.md"
-Governance = "templates/zfp.md"
+Feature = "templates/rfc.md"
+Governance = "templates/rfc.md"
 
 [index]
 version = 2
-entries_key = "zfps"
-fields = ["zfp", { name = "path", source = "path" }, "title"]
+entries_key = "rfcs"
+fields = ["rfc", { name = "path", source = "path" }, "title"]
 ```
 
 In this layout, `drafts`, `templates`, `summary`, `graph`, `history`, `defines`, `index`, `sections`, `links`, and `fix` are top-level tables. Their fields have the same meaning as the `proposal.*` tables below. Only the index output path changes location: the `index` string in `[proposal]` replaces `[proposal.index] path`. Do not mix the two layouts within one file or put message settings in `proposal.toml`.
@@ -94,7 +94,7 @@ Both layouts use the same proposal rules, diagnostics, and index version 2. Chec
 
 `proposal` requires `prefix`, `number_field`, `documents_dir`, and `schema`. The index output path is `proposal.index.path` in the unified layout, or `proposal.index` in the dedicated layout. Optional keys and their defaults are `title_field = "title"`, `type_field = "type"`, `status_field = "status"`, `number_width = 4` (`1..12`), `metadata_title = "plain"`, and `filename_slug_pattern = "[a-z0-9]+(?:-[a-z0-9]+)*"`.
 
-`status_field` is only consulted when `[drafts]`, `[history]`, or status-aware graph roles are configured. `metadata_title` accepts `plain` or `prefixed`: in plain mode zendev constructs `# ZFP-0001: Title`; in prefixed mode the metadata title already includes the identifier and must equal the H1.
+`status_field` is only consulted when `[drafts]`, `[history]`, or status-aware graph roles are configured. `metadata_title` accepts `plain` or `prefixed`: in plain mode zendev constructs `# RFC-0001: Title`; in prefixed mode the metadata title already includes the identifier and must equal the H1.
 
 ### Templates and summaries
 

@@ -1,6 +1,6 @@
 # Recommended repository workflow
 
-A mature repository combines Zendev's focused commands into one reviewable development contract. It does not ask Zendev to decide what the repository means.
+Choose the Zendev commands that match your repository's review process. Message checks work independently of proposal management.
 
 > **The repository owns policy. Zendev validates and automates it.**
 
@@ -34,16 +34,12 @@ Start with the files needed by the workflows the repository actually adopts:
 │   └── skills/
 │       └── zendev/
 │           └── SKILL.md          # optional, and intentionally small
-├── proposals/                    # names are selected in zendev.toml
-├── schemas/
-├── templates/
-├── proposals-index.json          # generated, reviewed, and committed
 ├── prek.toml
 ├── zendev.toml
 └── pyproject.toml
 ```
 
-The directory and index names are examples. A proposal repository defines its own shape in `zendev.toml`; do not rename existing policy files just to match this tree. The alternative `[tool.zendev]` source uses the same tables; do not configure both sources in the same directory.
+Configure Zendev in either `zendev.toml` or `[tool.zendev]` in `pyproject.toml`. Projects that adopt [proposals](proposals.md) also supply a document directory, schemas, templates, and a generated index.
 
 ## Minimal setup
 
@@ -73,7 +69,6 @@ repo = "https://github.com/zendev-lab/zendev"
 rev = "v0.5.0"
 hooks = [
   { id = "zendev-message-check" },
-  { id = "zendev-proposal-check" },
 ]
 ```
 
@@ -84,7 +79,7 @@ uvx prek install --prepare-hooks
 uvx prek run --all-files
 ```
 
-See the [prek integration](../integrations/prek.md) for hook stages and argument forwarding. Repositories that do not maintain proposals should omit the proposal hook rather than add unused policy files.
+See the [prek integration](../integrations/prek.md) for hook stages and argument forwarding. Add `zendev-proposal-check` only when the repository has a [proposal policy](proposals.md).
 
 ## Golden path
 
@@ -110,9 +105,9 @@ validate deterministic proposal state, when applicable
 
 Before changing policy-driven content, inspect the files that own it:
 
-- `pyproject.toml` for the commit profile;
-- `.github/pull_request_template.md` for the PR body contract;
-- `zendev.toml`, its schemas, and its templates for proposal policy;
+- `zendev.toml` or `[tool.zendev]` in `pyproject.toml` for the commit profile.
+- `.github/pull_request_template.md` for the PR body contract.
+- The proposal configuration, schemas, and templates if the project uses them.
 - `prek.toml` and repository tasks for the normal local gate.
 
 Run read-only validation before mutation. When proposals are in scope:
@@ -165,7 +160,7 @@ In GitHub Actions, prefer the published composite Actions (see the [GitHub Actio
 
 ## Decide when a proposal is warranted
 
-Proposal commands are simple; deciding what belongs in a durable proposal system is the important policy choice.
+For projects that maintain proposals, apply the local policy when choosing where to record a decision.
 
 | Change | Recommended home |
 | --- | --- |
@@ -186,13 +181,13 @@ Do not create a proposal merely because a change is large. Use one when future c
 
 ## Work safely with Agents
 
-An Agent working in a Zendev repository should follow this sequence:
+When working in a repository that uses Zendev, follow these steps.
 
 1. Locate repository-owned configuration before editing.
 2. Read the selected templates and schemas instead of inventing policy.
 3. Run a read-only check to establish the current state.
 4. Use Zendev commands instead of reproducing their validation logic.
-5. Use `--fix` for deterministic proposal repairs and index updates, then inspect the diff.
+5. For proposal repositories, review the diff after using `--fix` to repair documents or update the index.
 6. Prefer structured diagnostics (`--format json`, exit codes, and diagnostic codes)
    over parsing human-readable prose.
 7. Run the repository's normal local gate before reporting completion.
@@ -210,25 +205,8 @@ A repository-local `SKILL.md` can preserve the seven behavioral rules above and 
 | Running a mutating command before understanding current failures. | Establish state with a read-only check first. |
 | Maintaining different local and CI rules. | Run the same repository contract in both places. |
 
-## Complete example
+## Examples
 
-[Zendev uses its own workflow](https://github.com/zendev-lab/zendev). The repository provides a concrete, CI-validated example:
+[Zendev](https://github.com/zendev-lab/zendev) sets its message profile in [`zendev.toml`](https://github.com/zendev-lab/zendev/blob/main/zendev.toml). Its [local hooks](https://github.com/zendev-lab/zendev/blob/main/prek.toml) check commits, and its [PR workflow](https://github.com/zendev-lab/zendev/blob/main/.github/workflows/policy-check.yml) validates titles and checks bodies against the [PR template](https://github.com/zendev-lab/zendev/blob/main/.github/pull_request_template.md).
 
-- [`pyproject.toml`](https://github.com/zendev-lab/zendev/blob/main/pyproject.toml)
-  selects the commit profile and development dependencies.
-- [`prek.toml`](https://github.com/zendev-lab/zendev/blob/main/prek.toml) defines
-  the local gate.
-- [`zendev.toml`](https://github.com/zendev-lab/zendev/blob/main/zendev.toml),
-  [`schemas/zfp.schema.json`](https://github.com/zendev-lab/zendev/blob/main/schemas/zfp.schema.json),
-  and [`templates/zfp.md`](https://github.com/zendev-lab/zendev/blob/main/templates/zfp.md)
-  own proposal policy.
-- [`.github/pull_request_template.md`](https://github.com/zendev-lab/zendev/blob/main/.github/pull_request_template.md)
-  owns the PR body contract.
-- [`policy-check.yml`](https://github.com/zendev-lab/zendev/blob/main/.github/workflows/policy-check.yml)
-  and [`ci-static-checks.yml`](https://github.com/zendev-lab/zendev/blob/main/.github/workflows/ci-static-checks.yml)
-  apply the same contracts in CI.
-- [`zfps/`](https://github.com/zendev-lab/zendev/tree/main/zfps) and the
-  [committed index](https://github.com/zendev-lab/zendev/blob/main/zfps-index.json)
-  keep durable decisions reviewable in Git.
-
-Use this repository as an example of composition, not as a policy template to copy unchanged.
+For a working proposal example, see the [sample repositories](https://github.com/zendev-lab/zendev/tree/main/tests/fixtures/proposal). From a Zendev checkout with development dependencies installed, check a sample policy and its committed index with `uv run zendev proposal check --config tests/fixtures/proposal/vep/zendev.toml`.

@@ -35,7 +35,7 @@ Types classify changes: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `tes
 💥 refactor!: replace the public API
 ```
 
-`deps` is a category for every dependency operation. The old `deps-up`, `deps-down`, `deps-pin`, `deps-add`, and `deps-remove` types are removed. Generation always requires an explicit intention. `💥` requires `!` or a `BREAKING CHANGE` footer; other intentions may also declare breaking changes. The complete policy is defined in [ZFP-0006](https://github.com/zendev-lab/zendev/blob/main/zfps/ZFP-0006-domain-architecture.md).
+`deps` is a category for every dependency operation. The old `deps-up`, `deps-down`, `deps-pin`, `deps-add`, and `deps-remove` types are removed. Generation always requires an explicit intention. `💥` requires `!` or a `BREAKING CHANGE` footer; other intentions may also declare breaking changes. The [pairing table](https://github.com/zendev-lab/zendev/blob/main/packages/zendev-message/src/zendev/message/data/conventions.toml) lists the types allowed for each intention.
 
 ## Create and check
 

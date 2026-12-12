@@ -3,6 +3,5 @@ changelog:
     labels:
       - dependencies
       - documentation
-      - proposal
     authors:
       - renovate[bot]

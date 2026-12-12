@@ -27,8 +27,6 @@ Coding agents are a primary zendev audience, so the build also publishes `llms.t
 - Keep GitHub and PyPI landing information in the root and package READMEs.
 - Put task-oriented explanations, guides, integration recipes, and public
   reference material under `docs/`.
-- Keep ZFP policy and records under `zfps/`; link to them instead of copying
-  them into the site.
 - Keep contributor-only operating instructions in `CONTRIBUTING.md`.
 - Use copyable `shell` blocks without a leading dollar-sign prompt.
 - Use `uv` for Python project workflows and `uvx` for one-off Python tools.
