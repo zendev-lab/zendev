@@ -22,16 +22,25 @@ dev = [
   { include-group = "test" },
 ]
 check = [
+  "deptry==0.25.1",
   "hatchling>=1.27",
-  "pyrefly==1.3.1",
+  "import-linter==2.17",
+  "pyrefly==1.5.3",
   "types-PyYAML>=6.0",
   "types-jsonschema>=4.26",
 ]
 docs = [
-  "zensical>=0.0.58",
+  "zensical>=0.0.69",
+]
+quality = [
+  "mutmut==3.10.0",
+  "pytest-codspeed==5.1.0",
+  "radon==6.0.1",
 ]
 test = [
+  "hypothesis==6.173.3",
   "pytest>=8.0",
+  "pytest-benchmark==5.3.1",
   "pytest-cov>=5.0",
 ]
 
@@ -84,6 +93,31 @@ dependencies = [
   "zendev-message=={version}",
 ]
 
+[tool.importlinter]
+root_packages = [
+  "zendev.cli",
+  "zendev.core",
+  "zendev.evolution",
+  "zendev.log",
+  "zendev.message",
+  "zendev.proposal",
+]
+
+[[tool.importlinter.contracts]]
+name = "Components only depend on core; the CLI composes them"
+type = "layers"
+layers = [
+  "zendev.cli",
+  "zendev.evolution | zendev.log | zendev.message | zendev.proposal",
+  "zendev.core",
+]
+
+[tool.mutmut]
+# scripts/check_mutations.py assembles the namespace distributions under src/.
+source_paths = ["src/"]
+only_mutate = ["src/zendev/message/conventional.py"]
+pytest_add_cli_args_test_selection = ["tests/test_conventional.py"]
+
 [tool.pyrefly]
 python-version = "3.12.0"
 project-includes = ["src", "packages", "tests"]
@@ -114,14 +148,27 @@ select = [
   "C4",  # flake8-comprehensions
   "FA",  # flake8-future-annotations
   "RUF",  # ruff-specific rules
+  "TID251",  # banned imports
 ]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typer".msg = "Only CLI adapters import Typer; domain modules stay usable without the CLI."
+"zendev.cli".msg = "Only CLI adapters import CLI modules."
+"zendev.evolution.cli".msg = "Only CLI adapters import CLI modules."
+"zendev.message.cli".msg = "Only CLI adapters import CLI modules."
+"zendev.message.interactive".msg = "Only CLI adapters import CLI modules."
+"zendev.proposal.cli".msg = "Only CLI adapters import CLI modules."
 
 [tool.ruff.lint.isort]
 known-first-party = ["zendev"]
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "I002"]
-"tests/**" = ["D"]
+"packages/*/src/zendev/*/cli.py" = ["TID251"]
+"packages/zendev-message/src/zendev/message/interactive.py" = ["TID251"]
+"scripts/**" = ["TID251"]
+"src/zendev/**" = ["TID251"]
+"tests/**" = ["D", "TID251"]
 
 [tool.ruff.format]
 quote-style = "double"
