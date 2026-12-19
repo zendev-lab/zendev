@@ -1,5 +1,5 @@
 ---
-zfp: 9
+zfp: 12
 title: "提案 metadata profile 与 IDE 集成契约"
 type: Feature
 authors:
@@ -8,7 +8,7 @@ created: 2026-08-31
 supersedes: []
 ---
 
-# ZFP-0009: 提案 metadata profile 与 IDE 集成契约
+# ZFP-0012: 提案 metadata profile 与 IDE 集成契约
 
 ## 摘要
 

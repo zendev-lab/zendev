@@ -98,8 +98,56 @@
       "superseded_by": []
     },
     {
+      "zfp": 8,
+      "path": "zfps/ZFP-0008-public-homepage.md",
+      "title": "公开首页留在工具包仓库",
+      "type": "Governance",
+      "authors": [
+        "zrr1999"
+      ],
+      "created": "2026-09-30",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
       "zfp": 9,
-      "path": "zfps/ZFP-0009-metadata-profile-ide.md",
+      "path": "zfps/ZFP-0009-message-normalization.md",
+      "title": "Conventional 消息转换与可配置特例",
+      "type": "Feature",
+      "authors": [
+        "zrr1999"
+      ],
+      "created": "2026-10-25",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "zfp": 10,
+      "path": "zfps/ZFP-0010-engineering-document-collections.md",
+      "title": "提案、契约与规格的工程文档集合",
+      "type": "Feature",
+      "authors": [
+        "zrr1999"
+      ],
+      "created": "2026-10-25",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "zfp": 11,
+      "path": "zfps/ZFP-0011-initial-commit.md",
+      "title": "首提交必须使用 init 类型",
+      "type": "Feature",
+      "authors": [
+        "zrr1999"
+      ],
+      "created": "2026-12-08",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "zfp": 12,
+      "path": "zfps/ZFP-0012-metadata-profile-ide.md",
       "title": "提案 metadata profile 与 IDE 集成契约",
       "type": "Feature",
       "authors": [
