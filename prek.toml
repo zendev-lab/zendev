@@ -68,21 +68,6 @@ hooks = [
 ]
 
 [[repos]]
-repo = "https://github.com/jdx/jactionlint"
-rev = "v2.3.0"
-hooks = [
-  {
-    id = "jactionlint-shellcheck",
-    alias = "jactionlint",
-    name = "GitHub Actions correctness and security",
-    args = ["--no-online", "--shellcheck=shellcheck", "--pyflakes="],
-    pass_filenames = false,
-    types = ["file"],
-    files = '^(\.github/|(.*/)?action\.ya?ml$|prek\.toml$)',
-  },
-]
-
-[[repos]]
 repo = "https://github.com/zizmorcore/zizmor-pre-commit"
 rev = "v1.31.1"
 hooks = [{ id = "zizmor", args = ["--offline", "--min-severity", "medium"] }]
