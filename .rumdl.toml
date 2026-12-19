@@ -3,9 +3,5 @@
 disable = ["MD013"]
 exclude = ["tests/fixtures/**", ".agents/worktrees/**"]
 
-[MD025]
-# Proposal frontmatter describes the same visible H1, not a second title.
-front-matter-title = ""
-
 [per-file-ignores]
 ".github/pull_request_template.md" = ["MD041"]

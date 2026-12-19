@@ -1,7 +1,7 @@
 id: domain-process-exit
 language: Python
 severity: error
-message: Domain mechanisms return diagnostics; process exit belongs to CLI adapters (ZFP-0006).
+message: Domain mechanisms return diagnostics. CLI adapters own process exit.
 files:
   - packages/*/src/**/*.py
 ignores:

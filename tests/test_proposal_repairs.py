@@ -36,6 +36,23 @@ def snapshot(repository: Path) -> dict[str, bytes]:
     return {str(path.relative_to(repository)): path.read_bytes() for path in repository.rglob("*") if path.is_file()}
 
 
+def test_fix_never_guesses_author_identities_from_display_names(tmp_path: Path) -> None:
+    repo = Path(shutil.copytree(Path(__file__).parent / "fixtures/proposal/sep", tmp_path / "sep"))
+    assert check(repo)[0] == 0
+
+    schema = repo / "schemas/sep.schema.json"
+    policy = json.loads(schema.read_text())
+    policy["properties"]["authors"]["items"]["pattern"] = "^[a-z0-9-]+$"
+    schema.write_text(json.dumps(policy))
+    before = snapshot(repo)
+
+    code, payload = check(repo, fix=True)
+
+    assert code == 1
+    assert any(item["code"] == "proposal.frontmatter.schema" for item in payload["diagnostics"])
+    assert snapshot(repo) == before
+
+
 @pytest.mark.parametrize("title", ['"   "', '""', '" leading"', '"line\\nline"'])
 def test_titles_must_be_nonempty_single_line(repository: Path, title: str) -> None:
     path = draft(repository)

@@ -1,7 +1,7 @@
 ---
 name: zendev-add-proposal
 description: >
-  Assess whether a change needs a durable design proposal under repository policy, research alternatives and ask the user about unresolved key choices before writing or materially revising it, or review it with zendev validation. Use for “是否需要提案”, “写提案”, “修改提案”, RFC/ZFP review, or a new public-contract or consequential design decision. In Zendev, new public interfaces follow ZFP-0000 even when compatible. Routine fixes restoring existing behavior and implementation of settled decisions do not need another proposal. Do not use for routine implementation, project planning, evolution logs, or Git delivery.
+  Assess, draft, revise, or review a proposal in a repository that uses a proposal process. Use for proposal requests, RFC review, and decisions about the project's proposal threshold. Exclude routine implementation, project planning, evolution logs, and Git delivery.
 ---
 
 # Zendev Add Proposal
@@ -12,13 +12,9 @@ proposal file is conditional, not the default outcome of loading this skill.
 
 ## Establish the impact
 
-For work in Zendev itself, first read
-[ZFP-0000](../../../zfps/ZFP-0000-governance.md) and the
-[submission guide](../../../zfps/README.md). They require proposals for new public
-contracts, including compatible new interfaces. In another repository, discover
-its corresponding policy; these Zendev-relative links are not portable
-installation dependencies. Apply the known local threshold before the general
-impact guidance below.
+Start with the target repository's contribution guide and proposal policy.
+If the project does not use proposals, follow its normal review process.
+Do not introduce a proposal workflow by default.
 
 Read the requested change, affected implementation and consumers, applicable
 repository guidance, and existing proposals. Identify the behavior before and
@@ -69,8 +65,7 @@ change; write it without claiming that the change requires formal governance.
 
 Find the authoritative governance document, contribution guide, proposal
 configuration, schema, template, and relevant existing records. Reuse their
-location, identifiers, metadata, and lifecycle instead of imposing ZFP conventions
-on every repository. Installation copies of this skill need no sibling files.
+location, identifiers, metadata, and lifecycle. Installation copies of this skill need no sibling files.
 
 If an explicit repository rule requires proposals more broadly than the general
 impact guidance, apply it and distinguish policy compliance from a finding of
@@ -159,7 +154,7 @@ their sources. Preserve units, range endpoints, and the distinction between a
 measurement, an estimate, a target, and a guarantee. Language-checker findings
 require contextual review and do not establish factual or design correctness.
 
-Use the repository's existing validation command. For zendev repositories, discover
+Use the repository's existing validation command. For projects using zendev proposal checks, discover
 exact syntax through the installed `zendev proposal --help` and subcommand help.
 Run a read-only check first. When editing proposals, use supported repair or index
 generation only for the intended changes, inspect the complete diff, and rerun

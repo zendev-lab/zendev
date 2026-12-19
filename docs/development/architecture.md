@@ -36,4 +36,4 @@ Evolution exposes pure `check_document`, which returns immutable sections or sha
 
 New PyPI projects and trusted publishers must be configured before the first release; changing CI does not create those hosted resources.
 
-`README.md` and package READMEs are landing pages. `docs/` owns usage guides; `zfps/` owns public design and governance decisions.
+See [CONTRIBUTING.md](https://github.com/zendev-lab/zendev/blob/main/CONTRIBUTING.md) for documentation ownership and the review process.
