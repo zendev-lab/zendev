@@ -32,7 +32,7 @@ Regular CI runs for pull requests targeting `main` and merge groups targeting `m
 
 Workflow filenames use `ci-`, `ce-`, `cd-`, or `policy-` prefixes, with matching `CI -`, `CE -`, `CD -`, or `Policy -` display names. Classify them by responsibility: change validation, continuous evaluation, delivery, or repository governance. Use short policy names: `policy-check.yml` validates PR titles and bodies, `policy-fix.yml` normalizes titles, and `policy-label.yml` reconciles labels. Keep read-only checks and governance actions in separate jobs with their own permissions; job names describe their specific scope.
 
-Jactionlint uses its upstream ShellCheck hook for offline workflow checks, both locally and through prek in CI. Python files use independent Ruff hooks. The workflows and composite actions currently have no `shell: python` steps, so jactionlint's Python integration is disabled. The strict online audit runs only in CE on the trusted main branch, on its weekly schedule or manual dispatch, and retains its report; failed or skipped queries are not accepted as a completed audit. Zizmor remains enabled because its bot-condition checks cover cases not detected by the pinned jactionlint release.
+GitHub Actions workflows and composite actions are checked offline in CI by the official `jdx/arbitre` action, while Python files use independent Ruff hooks. The strict online audit runs only in CE on the trusted main branch, on its weekly schedule or manual dispatch, and retains its report; failed or skipped queries are not accepted as a completed audit. Zizmor remains enabled in prek for local and CI security checks alongside `arbitre`.
 
 ## Vendored Gitmoji data
 
