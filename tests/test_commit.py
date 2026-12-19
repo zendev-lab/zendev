@@ -15,6 +15,21 @@ from zendev.message.conventional import ConventionalFooter
 from zendev.message.policy import load_policy
 
 
+def test_initial_commit_uses_a_dedicated_pair_without_changing_title_policy() -> None:
+    draft = MessageDraft("begin a project", "init", "tada", scope="app")
+    text = render_message(draft, initial=True)
+    assert text == "🎉 init(app): begin a project"
+    assert check_git_message("# template\n" + text, initial=True).ok
+    assert not check_message(text).ok
+    assert check_git_message("feat: export", profile="conventional", initial=True).ok
+    assert check_git_message("✨ export", profile="gitmoji", initial=True).ok
+
+
+@pytest.mark.parametrize("text", ["🎉 chore: begin", "✨ init: begin", "Merge branch 'main'", "fixup! original"])
+def test_initial_commit_rejects_other_types_intentions_and_special_messages(text: str) -> None:
+    assert check_git_message(text, initial=True).diagnostics[0].code == "message.initial"
+
+
 @pytest.mark.parametrize("token_kind", ["emoji", "code"])
 def test_catalog_pairs_parse_and_validate(token_kind: str) -> None:
     for intention in load_policy().intentions:

@@ -68,13 +68,29 @@ def parse_message(text: str, *, profile: MessageProfile | str = MessageProfile.Z
     return MessageResult(parsed)
 
 
-def check_message(text: str, *, profile: MessageProfile | str = MessageProfile.ZENDEV) -> MessageResult:
+def check_message(
+    text: str, *, profile: MessageProfile | str = MessageProfile.ZENDEV, initial: bool = False
+) -> MessageResult:
     result = parse_message(text, profile=profile)
     parsed = result.parsed
+    if initial and profile == MessageProfile.ZENDEV:
+        policy = load_policy()
+        if (
+            isinstance(parsed, ZendevCommit)
+            and parsed.commit.header.type == policy.initial_type
+            and parsed.intention == policy.initial_intention
+        ):
+            return result
+        return _failure(
+            "initial",
+            f"Initial commits require {policy.initial_intention.emoji} {policy.initial_type}: <description>.",
+        )
     if not isinstance(parsed, ZendevCommit):
         return result
     policy = load_policy()
     name = parsed.commit.header.type
+    if name == policy.initial_type:
+        return _failure("type", f"Type {name!r} is reserved for the initial commit of a new history.")
     intention = policy.for_intention(parsed.intention.name)
     if name not in policy.types:
         return _failure(
@@ -106,9 +122,11 @@ def normalize_git_message(text: str, *, comment_char: str = "#") -> str:
 
 
 def check_git_message(
-    text: str, *, profile: MessageProfile | str = MessageProfile.ZENDEV, comment_char: str = "#"
+    text: str, *, profile: MessageProfile | str = MessageProfile.ZENDEV, comment_char: str = "#", initial: bool = False
 ) -> MessageResult:
     normalized = normalize_git_message(text, comment_char=comment_char)
+    if initial and profile == MessageProfile.ZENDEV:
+        return check_message(normalized, profile=profile, initial=True)
     if normalized.startswith(("Merge ", "Revert ", "fixup! ", "squash! ", "amend! ", "reword! ")):
         return MessageResult(None)
     return check_message(normalized, profile=profile)
@@ -125,7 +143,9 @@ class MessageDraft:
     breaking: bool = False
 
 
-def render_message(draft: MessageDraft, *, profile: MessageProfile | str = MessageProfile.ZENDEV) -> str:
+def render_message(
+    draft: MessageDraft, *, profile: MessageProfile | str = MessageProfile.ZENDEV, initial: bool = False
+) -> str:
     selected = MessageProfile(profile)
     if not draft.subject.strip() or any(c in draft.subject for c in "\r\n"):
         raise ValueError("Subject must be nonempty and single-line")
@@ -149,7 +169,7 @@ def render_message(draft: MessageDraft, *, profile: MessageProfile | str = Messa
         text += "\n\n" + draft.body
     if draft.footers:
         text += "\n\n" + "\n".join(f"{footer.token}: {footer.value}" for footer in draft.footers)
-    checked = check_message(text, profile=selected)
+    checked = check_message(text, profile=selected, initial=initial)
     if not checked.ok:
         raise ValueError(checked.diagnostics[0].message)
     parsed = checked.parsed.commit if isinstance(checked.parsed, ZendevCommit) else checked.parsed
