@@ -18,11 +18,12 @@ Or add it to a project:
 uv add --dev zendev
 ```
 
-The unified command exposes three workflows:
+Try the unified CLI in a project.
 
 ```shell
 zendev commit
 zendev message check --title --text "✨ feat: add export"
+# In a repository with a proposal policy
 zendev proposal check
 ```
 
@@ -44,5 +45,4 @@ Installing `zendev` installs the complete toolkit. Each component remains an ind
 This site explains the released interfaces. The repository remains authoritative for implementation and policy:
 
 - [source code](https://github.com/zendev-lab/zendev)
-- [Zendev Feature Proposals](https://github.com/zendev-lab/zendev/tree/main/zfps)
 - [contributor instructions](https://github.com/zendev-lab/zendev/blob/main/CONTRIBUTING.md)

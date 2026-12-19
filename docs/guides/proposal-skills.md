@@ -17,7 +17,7 @@ Inspect these sources before writing the instructions:
 | Validation configuration | Supported check, repair, and index-generation entry points |
 | Agent instructions and skills | Discovery route and the current task owner |
 
-Do not assume ZFP conventions. One repository may number drafts immediately; another assigns numbers at acceptance. Some keep acceptance states, while others deliberately omit them. These differences must come from the owning repository, not from this guide.
+Follow the project's numbering and lifecycle rules. Some projects number drafts immediately. Others wait until acceptance or omit acceptance states entirely.
 
 ## Write a small task procedure
 

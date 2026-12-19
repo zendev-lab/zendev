@@ -26,6 +26,7 @@ Python 3.12 or newer is required. `python -m zendev` exposes the same command tr
 ```shell
 zendev commit
 zendev message check --title --text "✨ feat: add export"
+# In a repository with a proposal policy
 zendev proposal check
 # For repositories with an EVOLUTION.md:
 zendev evolution check
@@ -50,17 +51,17 @@ The component distributions remain independently installable for narrower use. S
 
 To establish a repository's proposal authoring guidance, start with [proposal writing](./docs/guides/proposal-writing.md) and [repository proposal skills](./docs/guides/proposal-skills.md). The guides explain how to adapt existing planning skills or create a local entry without changing governance. The documentation site also exposes them through its generated `llms.txt` and per-page Markdown.
 
-The repository also provides optional, self-contained agent skills under `.agents/skills/`. Load the one matching the task; they use the target project's configuration and contracts rather than imposing one language, formatter, or workflow.
+Choose a skill for the task. Each uses the target project's configuration and contracts.
 
 | Skill | Result |
 | --- | --- |
-| [zendev-add-proposal](./.agents/skills/zendev-add-proposal/SKILL.md) | Assess impact, research alternatives, resolve key choices with the user, then prepare and validate the proposal |
+| [zendev-add-proposal](./skills/zendev-add-proposal/SKILL.md) | Prepare and validate proposals in projects that use a proposal process |
 | [zendev-code-review](./.agents/skills/zendev-code-review/SKILL.md) | Review changes for evidence-backed correctness, ownership, compatibility, and structural defects |
 | [zendev-test-behavior](./.agents/skills/zendev-test-behavior/SKILL.md) | Add meaningful regression, ordering, numerical, and backend-equivalence tests |
 | [zendev-measure-performance](./.agents/skills/zendev-measure-performance/SKILL.md) | Produce comparable latency, throughput, memory, or startup measurements |
 
 These skills are repository assets, separate from the Python CLI installation. Load them through the agent host's skill support. Project planning, implementation, and Git delivery retain their own workflows; loading a skill does not authorize installation, publication, or changes outside the requested task.
 
-## Contributing and design
+## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for repository gates and documentation ownership. Public feature and governance changes begin with a [Zendev Feature Proposal](./zfps/README.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for repository checks, documentation ownership, and pull requests.

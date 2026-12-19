@@ -1,4 +1,4 @@
-"""Public homepage contract from ZFP-0008."""
+"""Public homepage contract."""
 
 from pathlib import Path
 
@@ -43,7 +43,6 @@ def test_homepage_keeps_positioning_and_exits() -> None:
     assert 'href="https://docs.zendev.zrr.dev/"' in page
     assert 'href="https://github.com/zendev-lab/zendev"' in page
     assert 'href="https://pypi.org/project/zendev/"' in page
-    assert 'href="https://github.com/zendev-lab/zendev/tree/main/zfps"' in page
     for package in PACKAGES:
         assert package not in page
     assert "fonts.googleapis" not in page
@@ -78,4 +77,3 @@ def test_docs_site_and_wheels_do_not_own_the_homepage() -> None:
     assert 'packages = ["src/zendev"]' in project
     contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
     assert "homepage/" in contributing
-    assert "ZFP-0008" in contributing
