@@ -41,6 +41,7 @@ nav = [
   { "Development" = [
     "development/index.md",
     { "Architecture" = "development/architecture.md" },
+    { "Local benchmarks" = "development/benchmarks.md" },
     { "Contributing" = "development/contributing.md" },
   ] },
 ]

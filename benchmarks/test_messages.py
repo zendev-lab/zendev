@@ -5,19 +5,14 @@ from pytest_benchmark.fixture import BenchmarkFixture
 from zendev.message import normalize_message
 from zendev.message.conventional import parse_conventional_commit
 
+from .long_commit import EXPECTED, MESSAGE
+
 
 def test_parse_long_commit(benchmark: BenchmarkFixture) -> None:
-    body = "\n\n".join(f"Paragraph {index}: retain the original description." for index in range(100))
-    message = f"feat(api)!: add export\n\n{body}\n\nBREAKING CHANGE: use v2\nRefs: #42"
-    parsed, issue = benchmark(parse_conventional_commit, message)
+    parsed, issue = benchmark(parse_conventional_commit, MESSAGE)
     assert issue is None
-    assert parsed is not None
-    assert parsed.body == body
+    assert parsed == EXPECTED
     assert parsed.is_breaking
-    assert [(footer.token, footer.value) for footer in parsed.footers] == [
-        ("BREAKING CHANGE", "use v2"),
-        ("Refs", "#42"),
-    ]
 
 
 def test_normalize_commit(benchmark: BenchmarkFixture) -> None:

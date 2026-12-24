@@ -120,7 +120,8 @@ pytest_add_cli_args_test_selection = ["tests/test_conventional.py"]
 
 [tool.pyrefly]
 python-version = "3.12.0"
-project-includes = ["src", "packages", "tests"]
+search-path = ["."]
+project-includes = ["src", "packages", "tests", "benchmarks"]
 project-excludes = ["**/_version.py"]
 disable-project-excludes-heuristics = true
 # TODO: Remove this workaround once https://github.com/facebook/pyrefly/issues/4525
@@ -160,7 +161,7 @@ select = [
 "zendev.proposal.cli".msg = "Only CLI adapters import CLI modules."
 
 [tool.ruff.lint.isort]
-known-first-party = ["zendev"]
+known-first-party = ["benchmarks", "zendev"]
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "I002"]

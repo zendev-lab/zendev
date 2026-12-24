@@ -27,6 +27,11 @@ benchmark:
     mkdir -p .artifacts/quality
     uv run --frozen --group quality pytest benchmarks --benchmark-json=.artifacts/quality/benchmark.json
 
+# Run the local benchmark prototype on a dedicated macOS or Linux host
+[positional-arguments]
+benchmark-local *args:
+    uv run --frozen python -m benchmarks.local "$@"
+
 # Explicit local repair commands
 format:
     uvx ruff==0.17.2 check --fix .

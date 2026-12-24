@@ -17,3 +17,4 @@ uv pip check
 ```
 
 Read [Architecture](architecture.md) for ownership boundaries and [Contributing](contributing.md) for documentation-specific work.
+Use [Local benchmarks](benchmarks.md) to record wall time on a dedicated machine.
