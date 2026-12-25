@@ -4,16 +4,14 @@ on:
   pull_request:
     branches:
       - main
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
   merge_group:
     branches:
       - main
     types:
       - checks_requested
 
-permissions:
-  contents: read
-  pull-requests: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -25,22 +23,39 @@ jobs:
     name: PR message
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Check PR title
-        uses: ./actions/validate-title
+        uses: $/actions/validate-title
         with:
           pull-request-number: ${{ github.event.pull_request.number }}
 
       - name: Check PR body
         if: github.event.pull_request.user.login != 'renovate[bot]'
-        uses: ./actions/validate-body
+        uses: $/actions/validate-body
         with:
           body: ${{ github.event.pull_request.body }}
 
       - name: Skip PR body check for Renovate
         if: github.event.pull_request.user.login == 'renovate[bot]'
         run: echo "Renovate PRs are exempt only from the PR body template requirement."
+
+  required:
+    if: always()
+    name: All Required Checks Passed (Policy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs:
+      - pr-message
+    steps:
+      - name: Verify required checks
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          allowed-skips: ${{ github.event_name == 'merge_group' && 'pr-message' || '' }}
+          jobs: ${{ toJSON(needs) }}
