@@ -1,0 +1,41 @@
+name: CE - Benchmark
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  panel:
+    name: Rill panel presentation
+    if: github.repository == 'zendev-lab/zendev' && github.ref == 'refs/heads/main'
+    runs-on:
+      group: zendev-benchmark
+      labels: zendev-benchmark-macos-arm64
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: zrr1999/rill
+          ref: 7a31b72ccd307134ebb22640749bbd70617c8c38
+          persist-credentials: false
+      - name: Measure the native Release panel
+        id: panel
+        shell: bash
+        run: |
+          export MISE_TRUSTED_CONFIG_PATHS="$PWD"
+          SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+          export SDKROOT
+          log="$(mktemp "$RUNNER_TEMP/panel.XXXXXX")"
+          mise exec -- scripts/build_benchmarks.sh panel | tee "$log"
+          marker="$(tail -n 1 "$log")"
+          report="${marker#Panel benchmark completed: }"
+          [[ "$report" == "$PWD"/.artifacts/benchmarks/panel/run.* ]]
+          results="$(mktemp -d "$RUNNER_TEMP/results.XXXXXX")"
+          cp "$report"/{samples.json,source.json,toolchain.log} "$results/"
+          echo "results=$results" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: rill-panel-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.panel.outputs.results }}
+          if-no-files-found: error

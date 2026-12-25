@@ -35,3 +35,6 @@ mutants/
 Thumbs.db
 _version.py
 .cursor
+
+# Rust runner
+/runner/target/

@@ -81,3 +81,17 @@ jobs:
           mode: simulation
           runner-version: "5.6.0"
           run: uv run --frozen --group quality pytest benchmarks --codspeed
+  runner:
+    name: Benchmark agent
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the Rust agent
+        working-directory: runner
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked

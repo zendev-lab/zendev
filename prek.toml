@@ -63,7 +63,7 @@ hooks = [{ id = "uv-lock", args = ["--check"] }]
 repo = "https://github.com/tombi-toml/tombi-pre-commit"
 rev = "v1.9.0"
 hooks = [
-  { id = "tombi-format", args = ["--check"], exclude = "^uv\\.lock$" },
+  { id = "tombi-format", args = ["--check"], exclude = "^(uv|runner/Cargo)\\.lock$" },
   { id = "tombi-lint", args = ["--error-on-warnings"], exclude = "^uv\\.lock$" },
 ]
 

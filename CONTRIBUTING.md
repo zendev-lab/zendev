@@ -28,7 +28,7 @@ Structural rules under `quality/ast-grep` enforce the [domain boundaries](./docs
 
 The mutation job in [CE - Quality](.github/workflows/ce-quality.yml) checks the Conventional Commits parser through `scripts/check_mutations.py`. It stages the workspace namespace in a temporary `src` tree so mutmut loads the mutated modules. [CE - Quality](.github/workflows/ce-quality.yml) reports complexity and exact clones without imposing a universal score. `just benchmark` measures parsing a 100-paragraph commit and normalizing a CRLF commit, with returned values checked outside timing. Reports go to `.artifacts/quality/`.
 
-For a fixed number of wall-time samples on an idle Mac or Linux host, see [Local benchmarks](./docs/development/benchmarks.md).
+The [benchmark runner](./docs/development/runner.md) is an independent Rust binary. When changing it, run the same checks as the Benchmark agent job in [CI - Tests](.github/workflows/ci-tests.yml).
 
 Regular CI runs for pull requests targeting `main` and merge groups targeting `main`; a push after merging does not repeat these checks. CE runs the periodic checks weekly and on manual dispatch with its own triggers; tool setup and maintenance commands live in the owning workflows. CodSpeed runs the same benchmark cases using CPU simulation on pull requests; local walltime samples are a separate measurement. Dependency vulnerabilities block their CI job. Codecov upload failures are errors. SonarQube Cloud automatic analysis covers Python sources and classifies tests separately; this mode does not ingest coverage, which remains available through Codecov and the local reports.
 

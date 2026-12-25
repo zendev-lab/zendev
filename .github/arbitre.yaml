@@ -1,1 +1,4 @@
 profile: default
+
+self-hosted-runner:
+  labels: [zendev-benchmark-macos-arm64]
